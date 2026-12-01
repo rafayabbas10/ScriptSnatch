@@ -1,6 +1,6 @@
 import { StripeButton, StripePortal } from "@/app/components/Submitbuttons";
 import prisma from "@/app/lib/db";
-import { getStripeSession, stripe } from "@/app/lib/stripe";
+import { getStripeSession, stripe, stripeEnabled } from "@/app/lib/stripe";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { CheckCircle2 } from "lucide-react";
@@ -37,6 +37,18 @@ async function getData(userId: string) {
 }
 
 export default async function BillingPage() {
+    if (!stripeEnabled) {
+        return (
+            <Card className="max-w-md mx-auto">
+                <CardHeader>
+                    <CardTitle>Billing disabled</CardTitle>
+                    <CardDescription>
+                        Payments are turned off in this demo. You can create up to 50 articles for free.
+                    </CardDescription>
+                </CardHeader>
+            </Card>
+        )
+    }
     const {getUser} = getKindeServerSession();
     const user = await getUser();
     const data = await getData(user?.id as string);

@@ -1,6 +1,9 @@
 import Stripe from "stripe"
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
+// Stripe is optional: leave STRIPE_SECRET_KEY empty to run without payments (demo mode).
+export const stripeEnabled = Boolean(process.env.STRIPE_SECRET_KEY);
+
+export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_placeholder", {
     apiVersion: "2023-10-16",
     typescript: true
 })

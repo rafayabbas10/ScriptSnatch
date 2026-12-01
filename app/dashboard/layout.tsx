@@ -3,7 +3,7 @@ import { DashboardNav } from "../components/DashboardNav";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
 import prisma from "../lib/db";
-import { stripe } from "../lib/stripe";
+import { stripe, stripeEnabled } from "../lib/stripe";
 import { unstable_noStore as noStore } from "next/cache";
 
 async function getData({email, id, firstName, lastName, profileImage}:{
@@ -34,7 +34,7 @@ async function getData({email, id, firstName, lastName, profileImage}:{
             }
         })
     }
-    if(!user?.stripeCustomerId) {
+    if(stripeEnabled && !user?.stripeCustomerId) {
         const data = await stripe.customers.create({
             email: email,
         });

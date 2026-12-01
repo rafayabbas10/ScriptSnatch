@@ -26,12 +26,19 @@ export default function NewArticleRoute() {
             setArticle("Invalid URL");
         } else {
             
-            const youtubeRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtu\.be\/|youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/;
+            const youtubeRegex = /(?:https?:\/\/)?(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([a-zA-Z0-9_-]{11})/;
             const match = Url.match(youtubeRegex);
             const id = match ? match[1] : null;
             try {
-                const FetchArticle = await fetch(`https://fastapi-project-x7v5.onrender.com/api/v1/id/${id}`)
+                if (!id) {
+                    setArticle("Invalid YouTube link. Please paste a full YouTube video URL.");
+                    return;
+                }
+                const FetchArticle = await fetch(`/api/article?id=${id}`)
                 const ArticleData = await FetchArticle.json();
+                if (!FetchArticle.ok) {
+                    throw new Error(ArticleData.error);
+                }
                 const article = ArticleData.text
                 const work = await postData(Title, article)
                 if (work === true){

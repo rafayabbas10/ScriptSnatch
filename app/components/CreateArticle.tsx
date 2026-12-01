@@ -1,5 +1,6 @@
 "use server"
 import prisma from "../lib/db";
+import { stripeEnabled } from "../lib/stripe";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 
 
@@ -39,7 +40,7 @@ export async function postData(title: string, description: string) {
                 }
             })
             return true
-        } else if (Subscriber?.status === 'active' && Uses?.Articles.length < 50) {
+        } else if ((!stripeEnabled || Subscriber?.status === 'active') && Uses?.Articles.length < 50) {
             const data = await prisma.article.create({
                 data: {
                     userId: user?.id,
